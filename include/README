@@ -35,3 +35,24 @@ Read more about using header files in official GCC documentation:
 * Computed Includes
 
 https://gcc.gnu.org/onlinedocs/cpp/Header-Files.html
+
+---
+
+Ant Weight Robot notes
+
+- ESC wiring (Budget Ant Dual Brushed ESC):
+  - CH2: 3-pin servo header -> signal to ESC_CH2_PIN (default GPIO 26), +5V (BEC) and GND to the ESP32 5V and GND.
+  - CH1: single-pin signal lead -> ESC_CH1_PIN (default GPIO 25) and share common GND.
+  - Many brushed ESCs accept 3.3V logic PWM. The ESP32 outputs 3.3V, which is typically compatible.
+
+- Signal timing:
+  - Standard RC pulses at 50 Hz.
+  - 1500 µs = neutral, 1000 µs = full reverse, 2000 µs = full forward (adjust in include/config.h).
+
+- Bluetooth pairing (Xbox):
+  - Put your Xbox Wireless Controller into pairing mode (hold the pair button until it flashes).
+  - Power the ESP32. The firmware scans automatically; on connect you’ll see a serial log.
+  - Left stick: Y = throttle (forward/back), X = steer (left/right).
+
+- Pin configuration and tuning:
+  - Edit include/config.h to change ESC pins, invert motor directions, deadband, and slew limits.
