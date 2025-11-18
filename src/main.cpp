@@ -12,12 +12,19 @@ static EscChannel escLeft;
 static EscChannel escRight;
 static DifferentialDrive drive(escLeft, escRight);
 
+#if WEAPON_ENABLED
+static EscChannel escWeapon; // Single brushless weapon ESC
+#endif
+
 // Gamepad controller instance
 static XboxController controller;
 
 // Shared state updated from BLE callback
 static volatile float s_throttle = 0.0f; // forward/back using Left Stick Y
 static volatile float s_steer = 0.0f;    // left/right using Left Stick X
+#if WEAPON_ENABLED
+static volatile float s_weapon = 0.0f;   // weapon throttle using Right Trigger (0..1)
+#endif
 static volatile uint32_t s_lastInputMs = 0;
 
 // Configuration
@@ -31,6 +38,9 @@ static void onControlsUpdate(XboxControlsEvent& e) {
   // Library defines +Y as up; treat up as forward. Adjust here if needed.
   s_throttle = clampf(e.leftStickY, -1.0f, 1.0f);
   s_steer = clampf(e.rightStickX, -1.0f, 1.0f);
+#if WEAPON_ENABLED
+  s_weapon = clampf(e.rightTrigger, 0.0f, 1.0f);
+#endif
   s_lastInputMs = millis();
 }
 
@@ -56,9 +66,19 @@ void setup() {
   escLeft.setSlewLimitPerSec(MAX_OUTPUT_SLEW_PER_SEC);
   escRight.setSlewLimitPerSec(MAX_OUTPUT_SLEW_PER_SEC);
 
+#if WEAPON_ENABLED
+  // Initialize weapon ESC (neutral at min pulse for one-direction brushless ESCs)
+  escWeapon.attach(WEAPON_ESC_PIN, WEAPON_ESC_MIN_US, WEAPON_ESC_MAX_US, WEAPON_ESC_NEUTRAL_US,
+                   WEAPON_ESC_INVERT, WEAPON_PWM_FREQ_HZ);
+  escWeapon.setSlewLimitPerSec(MAX_OUTPUT_SLEW_PER_SEC);
+#endif
+
   // Arm ESCs by holding neutral for a short period
   escLeft.neutral();
   escRight.neutral();
+#if WEAPON_ENABLED
+  escWeapon.neutral();
+#endif
   Serial.println("Arming ESCs (neutral)...");
   delay(ARM_TIME_MS);
 
@@ -80,6 +100,9 @@ void loop() {
   const bool connected = controller.isConnected();
   if (!connected || (now - s_lastInputMs) > FAILSAFE_MS) {
     drive.stop();
+#if WEAPON_ENABLED
+    escWeapon.neutral();
+#endif
     delay(10);
     return;
   }
@@ -90,6 +113,11 @@ void loop() {
 
   // Mix and drive. Deadband configured in config.h
   drive.drive(throttle, steer, INPUT_DEADBAND);
+
+#if WEAPON_ENABLED
+  // Apply weapon throttle: map 0..1 directly (EscChannel supports neutral==min)
+  escWeapon.setPower(s_weapon);
+#endif
 
   // Run at ~100 Hz loop
   delay(10);
