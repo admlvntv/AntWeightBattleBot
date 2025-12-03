@@ -6,20 +6,20 @@
 // CH2 is the signal pin of the 3-pin servo lead (the other two are +5V BEC and GND)
 // Choose two PWM-capable GPIOs. Avoid strapping pins (0,2,15) and pins used by Serial (1,3)
 #ifndef ESC_CH1_PIN
-#define ESC_CH1_PIN 25
+#define ESC_CH1_PIN 12
 #endif
 
 #ifndef ESC_CH2_PIN
-#define ESC_CH2_PIN 26
+#define ESC_CH2_PIN 14
 #endif
 
 // Servo/ESC pulse characteristics in microseconds
 #ifndef ESC_MIN_US
-#define ESC_MIN_US 1000
+#define ESC_MIN_US 800
 #endif
 
 #ifndef ESC_MAX_US
-#define ESC_MAX_US 2000
+#define ESC_MAX_US 2200
 #endif
 
 #ifndef ESC_NEUTRAL_US
@@ -41,16 +41,15 @@
 #endif
 
 #ifndef WEAPON_ESC_MIN_US
-#define WEAPON_ESC_MIN_US 1000
+#define WEAPON_ESC_MIN_US 800
 #endif
 
 #ifndef WEAPON_ESC_MAX_US
-#define WEAPON_ESC_MAX_US 2000
+#define WEAPON_ESC_MAX_US 2200
 #endif
 
-// For typical brushless (airplane) ESCs, neutral is the minimum pulse (throttle off)
 #ifndef WEAPON_ESC_NEUTRAL_US
-#define WEAPON_ESC_NEUTRAL_US WEAPON_ESC_MIN_US
+#define WEAPON_ESC_NEUTRAL_US 1500
 #endif
 
 #ifndef WEAPON_ESC_INVERT
